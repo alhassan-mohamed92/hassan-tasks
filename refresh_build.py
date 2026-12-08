@@ -39,7 +39,6 @@ def sanitize(text: str) -> str:
     s = re.sub(r"\s+[\)）]", ")", s)
     s = re.sub(r"\s*([/+،,])(?:\s*[/+،,])+", r"\1", s)       # "٤/٤/ " -> "٤/٤"
     s = re.sub(r"\s*([/+،,])\s*$", "", s)                     # trailing separator
-    s = re.sub(r"\s+[+,،]\s+", " ", s)                       # lone "+" left between words
     s = re.sub(r"[ \t]{2,}", " ", s)
     return s.strip(" -–—·,;/+")
 
