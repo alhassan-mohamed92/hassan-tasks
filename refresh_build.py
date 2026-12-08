@@ -54,13 +54,15 @@ AGE_RE = re.compile(r"(\d+)\s+(minute|hour|day|week|month)", re.I)
 
 
 def day_of(row: str):
-    """Day bucket for a todo row. Sub-day ages count as today, then whole days back."""
+    """Day bucket for a todo row: minute ages count as today, hours and longer are subtracted from now."""
     m = AGE_RE.search(row or "")
     if not m:
         return None
     n, unit = int(m.group(1)), m.group(2).lower()
-    if unit in ("minute", "hour"):
+    if unit == "minute":
         return NOW.date()
+    if unit == "hour":
+        return (NOW - datetime.timedelta(hours=n)).date()
     days = {"day": n, "week": 7 * n, "month": 30 * n}[unit]
     return (NOW - datetime.timedelta(days=days)).date()
 
