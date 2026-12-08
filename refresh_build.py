@@ -32,7 +32,16 @@ def sanitize(text: str) -> str:
     s = re.sub(r"(?:كلمة السر|الباسورد|باسورد)\s*[:：]?\s*\S+", " ", s)
     s = re.sub(r"[ \t]{2,}", " ", s)
     s = re.sub(r"\s*ب(?:ميزانية|سعر|قيمة|ثمن|مبلغ)\s*$", "", s)
-    return s.strip(" -–—·,;")
+    # tidy leftovers where a stripped number left broken punctuation
+    s = re.sub(r"[\(（]\s*[\)）]", "", s)                    # empty parens
+    s = re.sub(r"[\(（][^)）\w]*[\)）]", "", s)             # parens with only punctuation left
+    s = re.sub(r"[\(（]\s+", "(", s)                          # "( ديسمبر" -> "(ديسمبر"
+    s = re.sub(r"\s+[\)）]", ")", s)
+    s = re.sub(r"\s*([/+،,])(?:\s*[/+،,])+", r"\1", s)       # "٤/٤/ " -> "٤/٤"
+    s = re.sub(r"\s*([/+،,])\s*$", "", s)                     # trailing separator
+    s = re.sub(r"\s+[+,،]\s+", " ", s)                       # lone "+" left between words
+    s = re.sub(r"[ \t]{2,}", " ", s)
+    return s.strip(" -–—·,;/+")
 
 
 def check_clean(page: str) -> None:
